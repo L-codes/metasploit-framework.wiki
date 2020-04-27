@@ -1,5 +1,3 @@
-<sup>*The shortlink to this wiki page is https://r-7.co/MSF-DEV*</sup>
-
 这是用于设置开发环境、贡献模块、文档和修复 Metasploit 框架的指南. 如果您只想使用Metasploit进行合法的，授权的黑客攻击，我们建议您:
 
  - 安装 [开源 Omnibus 安装包][open-source-installer], 或
@@ -193,7 +191,7 @@ rake spec
 
 我们很高兴看到您即将对新模块、文档和修复做出的贡献! 查看我们的[wiki文档][wiki-documentation], 如果您正在寻找灵感, 请密切关注 [新手友好的 pull requests 和 issues][newbie-friendly-prs-issues]. 请 [提交新的 pull requests][howto-PR]，然后通过 [Slack] 与我们联系以寻求社区帮助.
 
-最后, 我们欢迎您对本指南提供反馈, 请随时通过 [Slack] 与我们联系或打开 [new issue]. 对于本指南的重要贡献, 我们要感谢 [@kernelsmith]、[@ corelanc0d3r] 和 [@ffmike].
+最后, 我们欢迎您对本指南提供反馈, 请随时通过 [Slack] 与我们联系或打开 [new issue]. 对于本指南的重要贡献, 我们要感谢 [@kernelsmith]、[@corelanc0d3r] 和 [@ffmike].
 
 [commercial-installer]:http://metasploit.com/download
 [open-source-installer]:https://github.com/rapid7/metasploit-framework/wiki/Nightly-Installers
