@@ -4,7 +4,7 @@
 * https://metasploit.help.rapid7.com/docs/
 * http://docs.kali.org/general-use/starting-metasploit-framework-in-kali
 * https://github.com/rapid7/metasploitable3
-* [[Evading Anti-Virus]]
+* [[规避杀软]]
 
 数据库故障排除
 ------------------------
