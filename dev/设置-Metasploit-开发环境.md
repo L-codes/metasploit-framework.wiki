@@ -98,7 +98,7 @@ cd .
 bundle install
 ```
 
-如果你运行上面命令遇到错误, 参考 `bundle` 的错误输出提示, 并搜索错误信息及失败的 gem 名称. 可能需要 `apt-get install` 该特定 gem 所需的依赖. 如果还有问题, 可以提交 [new issue] 通知我们.
+如果你运行上面命令遇到错误, 参考 `bundle` 的错误输出提示, 并搜索错误信息及失败的 gem 名称. 可能需要 `apt-get install` 该特定 gem 所需的依赖. 
 
 恭喜你! 现在已经设置好开发环境和最新版本的 Metasploit 框架了. 如果你遵循本指南遇到问题, 可以打开 [new issue], 我们会为你提供帮助, 或更新文档.
 
