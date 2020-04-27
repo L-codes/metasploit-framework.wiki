@@ -1,10 +1,10 @@
 欢迎使用 Metasploit
 
-您是想要入门或提高 hacker 技巧的 Metasploit 用户 (你有授权进行 hack)? 最快的入门方法是 [下载 Metasploit 的二进制安装包](http://www.rapid7.com/products/metasploit/download.jsp). 这将可以使用免费开源的 Metasploit Framework 和免费试用 Metasploit Pro.
+你是想要入门或提高 hacker 技巧的 Metasploit 用户 (你有授权进行 hack)? 最快的入门方法是 [下载 Metasploit 的二进制安装包](http://www.rapid7.com/products/metasploit/download.jsp). 这将可以使用免费开源的 Metasploit Framework 和免费试用 Metasploit Pro.
 
 如果你正使用 [Kali Linux](http://kali.org), 则已经预安装了 Metasploit. 查看 [Kali 文档](http://docs.kali.org/general-use/starting-metasploit-framework-in-kali) 如何在 Kali Linux 中使用 Metasploit 等.
 
-你是否急于建立 [Metasploit 开发环境](https://github.com/rapid7/metasploit-framework/wiki/Setting-Up-a-Metasploit-Development-Environment)，以便可以 [[发起 Pull Requests]] 和提交你出色的 EXP 代码? 如果是这样，那么您来对地方了. 如果你是 EXP 开发人员，您需要先查看我们的 [[提交模块和功能增强规范指南]] 提交我们期望的 Metasploit 新模块. 现在还不知道怎么使用? 查看指南 [[给予 Metasploit 贡献]], 并了解 [[设置 Metasploit 开发环境]].
+你是否急于建立 [Metasploit 开发环境](https://github.com/rapid7/metasploit-framework/wiki/Setting-Up-a-Metasploit-Development-Environment)，以便可以 [[发起 Pull Requests]] 和提交你出色的 EXP 代码? 如果是这样，那么你来对地方了. 如果你是 EXP 开发人员，你需要先查看我们的 [[提交模块和功能增强规范指南]] 提交我们期望的 Metasploit 新模块. 现在还不知道怎么使用? 查看指南 [[给予 Metasploit 贡献]], 并了解 [[设置 Metasploit 开发环境]].
 
 # 入门 #
 
