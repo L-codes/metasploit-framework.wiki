@@ -1,10 +1,10 @@
 **此页面适用于提交者, 如果不确定自己是否是提交者, 则不是.**
 
-Metasploit 由社区通过 GitHub [Pull Request](https://github.com/rapid7/metasploit-framework/pulls) 增量构建. [开发环境设置](https://github.com/rapid7/metasploit-framework/wiki/Setting-Up-a-Metasploit-Development-Environment) 文档中已经讨论了提交的 Pull Request (或 PRs). 重要的是要意识到 PR 是 GitHub 的功能, 而不是 git, 因此本文档将着眼于如何让 git 环境合理地处理它们.
+Metasploit 由社区通过 GitHub [Pull Request](https://github.com/rapid7/metasploit-framework/pulls) 增量构建. [开发环境设置](https://github.com/L-codes/metasploit-framework/wiki/设置-Metasploit-开发环境) 文档中已经讨论了提交的 Pull Request (或 PRs). 重要的是要意识到 PR 是 GitHub 的功能, 而不是 git, 因此本文档将着眼于如何让 git 环境合理地处理它们.
 
 # 短篇说明
 
- - 按[说明](https://github.com/rapid7/metasploit-framework/wiki/Setting-Up-a-Metasploit-Development-Environment#keeping-in-sync) 配置 git 环境.
+ - 按[说明](https://github.com/L-codes/metasploit-framework/wiki/设置-Metasploit-开发环境) 配置 git 环境.
  - 添加 `fetch = +refs/pull/*/head:refs/remotes/upstream/pr/*` 到你的 `.git/config`.
  - 添加你的签名密钥: `git config --global user.signingkey`
      - 使用 `gpg --list-keys` 显示你可用的 key. 注意一些操作系统你可能需要替换 `gpg` 为 `gpg2`. 示例输出如下:
