@@ -1,6 +1,6 @@
 # 喜欢黑客吗? 从这里开始.
 
-每隔一段时间, 我们都会收到以下请求: "嘿, 我是 Metasploit 的新手, 我想提供帮助！" 通常的答案是: "太好了！这是我们的 [framework bug 跟踪] (https://github.com/rapid7/metasploit-framework/issues) , 请解决！"
+每隔一段时间, 我们都会收到以下请求: "嘿, 我是 Metasploit 的新手, 我想提供帮助！" 通常的答案是: "太好了！这是我们的 [framework bug 跟踪](https://github.com/rapid7/metasploit-framework/issues) , 请解决！"
 
 然而解决核心的 Metasploit Framework 错误或特别是尤其困难的 Exploit 可能不是新贡献者的正确选择. 相信我, 每个人都曾经是新手, 这没有什么可耻的. 这些错误和漏洞通常很复杂, 并且有太多的方案可供选择, 因此很难上手. 这里有一些想法可以帮助你入门.
 
