@@ -10,7 +10,7 @@
 
 - [[设置 Metasploit 开发环境]]
 - [[使用 Metasploit]]
-- [[使用 Git]]
+- [[Git 使用]]
 - [[报告 Bug]]
 
 # 贡献 #
