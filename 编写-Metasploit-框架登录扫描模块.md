@@ -11,7 +11,7 @@
   * [凭证收集](#凭证收集)
   * [初始化扫描器](#初始化扫描器)
   * [scan block](#scan-block)
-  * [ftp_login 最终成品](#fpt_login-最终成品)
+  * [ftp_login 最终成品](#ftp_login-最终成品)
 
 # Credential 对象
 
