@@ -31,7 +31,7 @@
 - [[怎么开始编写后渗透模块]]
 - [[怎么开始编写 Meterpreter 脚本]]
 - [[运行私有模块]]
-- [[Exploit 等级]]
+- [[Exploit 可靠性等级]]
 - [[Metasploit 模块参考标识]]
 - [[怎么在你的 Exploit 中检查微软的补丁等级]]
 - [[怎么使用 FileDropper 清理文件]]
