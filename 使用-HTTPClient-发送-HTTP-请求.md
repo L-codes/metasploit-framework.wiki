@@ -130,4 +130,4 @@
 
 ## 参考
 
-https://github.com/rapid7/metasploit-framework/wiki/How-to-send-an-HTTP-request-using-Rex-Proto-Http-Client.md
+https://github.com/rapid7/metasploit-framework/wiki/How-to-send-an-HTTP-request-using-Rex-Proto-Http-Client
