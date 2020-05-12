@@ -99,7 +99,7 @@ LoginScanner 始终会尝试收集 Credential 来尝试测试一个主机和端�
  - **`each_credential`** : 你不必为此方法担心. 它遍历 `cred_details` 中的内容, 进行一些规范化, 并尝试确保正确设置每个凭据以供 `LoginScanner` 使用. 产生每个凭证到 block 中. 
  
  ```ruby
- def each_credential
+          def each_credential
             cred_details.each do |raw_cred|
               # This could be a Credential object, or a Credential Core, or an Attempt object
               # so make sure that whatever it is, we end up with a Credential.
