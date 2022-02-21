@@ -4,11 +4,11 @@
 
 如果你正使用 [Kali Linux](http://kali.org), 则已经预安装了 Metasploit. 查看 [Kali 文档](https://www.kali.org/docs/tools/starting-metasploit-framework-in-kali/) 如何在 Kali Linux 中使用 Metasploit 等.
 
-你是否急于建立 [Metasploit 开发环境](https://github.com/l-codes/metasploit-framework/wiki/设置-Metasploit-开发环境), 以便可以 [[发起 Pull Requests]] 和提交你出色的 EXP 代码? 如果是这样，那么你来对地方了. 如果你是 EXP 开发人员，你需要先查看我们的 [[提交模块和功能增强规范指南]] 提交我们期望的 Metasploit 新模块. 现在还不知道怎么使用? 查看指南 [[为 Metasploit 贡献]], 并了解 [[设置 Metasploit 开发环境]].
+你是否急于 [[配置 Metasploit 开发环境]], 以便可以 [[发起 Pull Requests]] 和提交你出色的 EXP 代码? 如果是这样，那么你来对地方了. 如果你是 EXP 开发人员，你需要先查看我们的 [[提交模块和功能增强规范指南]] 提交我们期望的 Metasploit 新模块. 现在还不知道怎么使用? 查看指南 [[为 Metasploit 贡献]], 并了解 [[设置 Metasploit 开发环境]].
 
 # 入门 #
 
-- [[设置 Metasploit 开发环境]]
+- [[配置 Metasploit 开发环境]]
 - [[Metasploit 的使用]]
 - [[Git 的使用]]
 - [[报告 Bug]]
