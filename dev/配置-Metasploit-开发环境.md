@@ -13,6 +13,7 @@
 * 你熟悉 Git 和 Github 或已完成 [Github 训练营][github-bootcamp].
 * 对于可选数据库和 REST API 功能，你需要使用常规非 root 用户.
 
+本指南包含设置 **Linux** 和 **Windows** 的详细信息
 
 ## 安装依赖
 
@@ -22,6 +23,20 @@
 sudo apt update && sudo apt install -y git autoconf build-essential libpcap-dev libpq-dev zlib1g-dev libsqlite3-dev
 ```
 
+如果你使用的是 Windows 机器
+
+1. 安装 [chocolatey](https://chocolatey.org/)
+2. 安装 [Ruby](https://rubyinstaller.org/)
+3. 在 cmd.exe 终端上 安装 pcaprub 等依赖
+```ruby
+powershell -Command "[System.Net.ServicePointManager]::ServerCertificateValidationCallback = {$true} ; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; (New-Object System.Net.WebClient).DownloadFile('https://www.winpcap.org/install/bin/WpdPack_4_1_2.zip', 'C:\Windows\Temp\WpdPack_4_1_2.zip')"
+choco install 7zip.installServerCertificateValidationCallback
+7z x "C:\Windows\Temp\WpdPack_4_1_2.zip" -o"C:\"
+```
+4. 安装指定版本的 PostgreSQL
+```ruby
+choco install postgresql12
+```
 
 ## 设置账号克隆库到本地
 
@@ -40,7 +55,7 @@ git clone git@github.com:$GITHUB_USERNAME/metasploit-framework
 cd ~/git/metasploit-framework
 ```
 
-3. 如果执行上面命令遇到 "permission denied" 错误，请观察错误信息提示. 如果没有明显的原因提示, 则请确认你的 [Github SSH Key 配置正确][github-ssh-instructions]
+3. 如果执行上面命令遇到 "permission denied" 错误，请观察错误信息提示. 如果没有明显的原因提示, 则请确认你的 [Github SSH Key 配置正确][github-ssh-instructions]。你需要在 Github 账号上关联你的 [public SSH key][ssh-key], 否则如果您设置 SSH 密钥并且不会与你的 GitHub 帐户关联，将收到 "会话被拒绝" 错误提示。
 
 4. 要接收更新，您将创建一个 `upstream-master` 分支来跟踪 Rapid7 远程库, 接着将你的 `master` 分支会指向你的 fork 的库.
 
@@ -68,7 +83,7 @@ ln -sf ../../tools/dev/pre-commit-hook.rb .git/hooks/post-merge
 
 ## 安装 Ruby
 
-Linux 发行版不随最新的Ruby一起提供, 包管理器也不会定期更新. 此外，如果您正在使用多个 Ruby 项目, 每个项目都有依赖和 Ruby 版本可能会发生冲突. 所以建议使用 Ruby 管理器.
+Linux 发行版不随最新的 Ruby 一起提供, 包管理器也不会定期更新. 此外，如果您正在使用多个 Ruby 项目, 每个项目都有依赖和 Ruby 版本可能会发生冲突. 所以建议使用 Ruby 管理器.
 
 你可以直接安装 Ruby (如: `sudo apt install ruby-dev`), 但你可能最终得到的版本不正确，无法更新. 相反请考虑使用 [Ruby environment managers]. Metasploit 团队偏向使用[rbenv] 和 [rvm]. (请注意, [rvm] 需要重新登录才能完成)
 
@@ -76,10 +91,10 @@ Linux 发行版不随最新的Ruby一起提供, 包管理器也不会定期更�
 
 ```
 $ cd ~/git/metasploit-framework
-$ cat .ruby-version 
-2.5.3
+$ cat .ruby-version
+3.0.2
 $ ruby -v
-ruby 2.5.3p105 (2018-10-18 revision 65156) [x86_64-linux-gnu]
+ruby 3.0.2p107 (2021-07-07 revision 0db68f0233) [x86_64-linux]
 ```
 
 注意：Ruby 版本可能会随时间变化, 因此不要依赖上面示例中的输出. 应该参照 `.ruby-version` 文件中列出的版本号匹配你的 `ruby -v` 输出.
@@ -94,7 +109,6 @@ ruby 2.5.3p105 (2018-10-18 revision 65156) [x86_64-linux-gnu]
 ```
 cd ~/git/metasploit-framework/
 gem install bundler
-cd .
 bundle install
 ```
 
@@ -105,7 +119,7 @@ bundle install
 
 ## 可选: 设置 REST API 和 PostgreSQL 数据库
 
-<details><summary>以下的可选部分介绍如何手动安装 PostgreSQL 和配置 Metasploit 数据库. 也可使用我们的 Omnibus 安装程序更好的安装配置. 点击展开.</summary>
+以下的可选部分介绍如何手动安装 PostgreSQL 和配置 Metasploit 数据库. 也可使用我们的 Omnibus 安装程序更好的安装配置.
 
 1. 确认已安装 PostgreSQL 服务器和客户端:
 
@@ -114,7 +128,7 @@ sudo apt update && sudo apt-get install -y postgresql postgresql-client
 sudo service postgresql start && sudo update-rc.d postgresql enable
 ```
 
-2. 确保您没有以root用户身份运行.
+2. 确保您没有以 root 用户身份运行.
 
 3. 初始化 Metasploit 数据库:
 
@@ -133,21 +147,25 @@ $ ./msfconsole -qx "db_status; exit"
 
 恭喜你! 现在已经设置好 [Metasploit Web 服务 (REST API)][msf-web-service] 和后端数据库.
 
-</details>
-
 ## 可选: 加快常见工作流程的提示
 
-<details><summary>下面部分是可选的, 但能提高你的效率. 点击展开. </summary>
+下面部分是可选的, 但能提高你的效率. 
 
-- 确保正确目录下运行 `msfconsole` 可能会过于繁琐, 因此考虑使用以下的 Bash alias:
+确保正确目录下运行 `msfconsole` 可能会过于繁琐, 因此考虑使用以下的 Bash alias:
 
 ```bash
 echo 'alias msfconsole="pushd $HOME/git/metasploit-framework && ./msfconsole && popd"' >> ~/.bash_aliases
 ```
 
- - 考虑生成一个 GPG 密钥来标记你的 commits. 阅读关于 [why][git-horror] 和 [how][signing-howto].
+考虑生成一个 GPG 密钥来标记你的 commit. 阅读关于 [why][git-horror] 和 [how][signing-howto].
+当你完成这些操作后，可以考虑使用下面的命令对 commit 启用自动签名:
 
- - 开发者趋向定制自己的 [git aliases] 来提高常用的命令速度, 但是下面只有一些常用的:
+```
+cd "clone MSF 项目的目录位置"
+git config commit.gpgsign true
+```
+
+开发者趋向定制自己的 [git aliases] 来提高常用的命令速度, 但是下面只有一些常用的:
 
 ```rc
 [alias]
@@ -162,22 +180,20 @@ c = commit -S --edit
 b= blame -w
 ```
 
- - If you plan on working with other contributor's pull requests, you may run the following script which makes it easier to do so:
- - 如果打算使用其他贡献者的 pull requests, 则可以运行以下脚本，这样做更容易:
+如果打算使用其他贡献者的 pull requests, 则可以运行以下脚本，这样做更容易:
 
 ```
 tools/dev/add_pr_fetch.rb
 ```
 
-  After running the above script, you can `checkout` other pull requests more easily:
-  运行上述脚本后, 可以更轻松使用 `checkout` 使用其他人的 pull requests:
+运行上述脚本后, 可以更轻松使用 `checkout` 使用其他人的 pull requests:
 
 ```
 git fetch upstream
 git checkout fixes-to-pr-12345 upstream/pr/12345
 ```
 
- - 如果编写测试用例, 应该确保 [rspec] 有效:
+如果编写测试用例, 应该确保 [rspec] 有效:
 
 ```bash
 rake spec
@@ -185,9 +201,7 @@ rake spec
 
 您应该看到运行了9000多个测试, 大多数结果是绿色的点, 少数是黄色的星星, 并且没有红色错误.
 
-</details>
- 
-# Great!  Now what?
+# 很棒!  接下来?
 
 我们很高兴看到您即将对新模块、文档和修复做出的贡献! 查看我们的[wiki文档][wiki-documentation], 如果您正在寻找灵感, 请密切关注 [新手友好的 pull requests 和 issues][newbie-friendly-prs-issues]. 请 [提交新的 pull requests][howto-PR]，然后通过 [Slack] 与我们联系以寻求社区帮助.
 
@@ -196,19 +210,18 @@ rake spec
 [commercial-installer]:http://metasploit.com/download
 [open-source-installer]:https://github.com/rapid7/metasploit-framework/wiki/Nightly-Installers
 [kali-user-instructions]:https://docs.kali.org/general-use/starting-metasploit-framework-in-kali
-[parrot-user-instructions]:https://docs.parrotsec.org/doku.php/metasploit-framework#start-metasploit
+[parrot-user-instructions]:https://parrotsec.org/docs/installation.html
 [CONTRIBUTING.md]:https://github.com/rapid7/metasploit-framework/blob/master/CONTRIBUTING.md
 
 [Ubuntu]:https://www.ubuntu.com/download/desktop
 [Kali]:https://www.kali.org/downloads/
-[Parrot]:https://www.parrotsec.org/download-security.php
+[Parrot]:https://parrotsec.org/download/
 [ssh-key]:https://help.github.com/articles/generating-ssh-keys/
 [github-bootcamp]:https://help.github.com/articles/set-up-git/
 
 [metasploit-framework]:https://github.com/rapid7/metasploit-framework/
 [github-ssh-instructions]:https://help.github.com/articles/adding-a-new-ssh-key-to-your-github-account/
-[msftidy]:https://www.oreilly.com/library/view/metasploit-revealed-secrets/9781788624596/91660ab9-a260-4de8-a4ea-c1af64eafbec.xhtml
-
+[msftidy]:https://www.oreilly.com/library/view/metasploit-revealed-secrets/9781788624596/91660ab9-a260-4de8-a4ea-c1af64eafbec.xhtml                                                           
 [Ruby environment managers]:https://www.ruby-lang.org/en/documentation/installation/#managers
 [rvm]:https://github.com/rvm/ubuntu_rvm#install
 [rbenv]:https://github.com/rbenv/rbenv#basic-github-checkout
