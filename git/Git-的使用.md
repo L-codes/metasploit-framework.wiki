@@ -4,7 +4,7 @@
 
 * [[备忘录|Git 备忘录]]
 * [[参考网站|Git 参考网站]]
-* [[设置 Metasploit 开发环境]] - 这将引导你完成创建 pull request
+* [[配置 Metasploit 开发环境]] - 这将引导你完成创建 pull request
 * [[发起 Pull Requests]] - 这是 Metasploit 核心开发人员用来合并你 RP 的过程
 * [[远程分支修剪]]
 
