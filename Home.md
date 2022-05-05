@@ -43,7 +43,7 @@
 - [[解析 HTTP 响应包]]
 - [[使用 HTTPClient 发送 HTTP 请求]]
 - [[使用 Rex Proto Http Client 发送 HTTP 请求]]
-- [[怎么使用命令执行的 stagers]]
+- [[怎么使用命令执行的 Stager]]
 - [[怎么使用 datastore 参数]]
 - [[怎么使用 Msf::Auxiliary::AuthBrute 编写暴力破解模块]]
 - [[怎么在 Exploit 中使用 PhpEXE 进行任意文件上传]]
