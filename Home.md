@@ -47,7 +47,7 @@
 - [[怎么使用 datastore 参数]]
 - [[怎么使用 Msf::Auxiliary::AuthBrute 编写暴力破解模块]]
 - [[怎么在 Exploit 中使用 PhpEXE 进行任意文件上传]]
-- [[Exploit 中使用 Powershell]]
+- [[怎么在 Exploit 中使用 Powershell]]
 - [[在 Windows 后渗透模块中使用 Railgun]]
 - [[怎么使用 FILEFORMAT mixin 来创建文件格式 Exploit]]
 - [[怎么使用 Msf::Exploit::Remote::Tcp mixin]]
