@@ -1,5 +1,7 @@
 欢迎使用 Metasploit
 
+2022-05-20 wiki被移动到了 https://github.com/rapid7/metasploit-framework/tree/master/docs/metasploit-framework.wiki
+
 你是想要入门或提高 hacker 技巧的 Metasploit 用户 (你有授权进行 hack)? 最快的入门方法是 [下载 Metasploit 的二进制安装包](https://github.com/l-codes/metasploit-framework/wiki/Nightly-Installers). 这将可以使用免费开源的 Metasploit Framework 和免费试用 Metasploit Pro.
 
 如果你正使用 [Kali Linux](http://kali.org), 则已经预安装了 Metasploit. 查看 [Kali 文档](https://www.kali.org/docs/tools/starting-metasploit-framework-in-kali/) 如何在 Kali Linux 中使用 Metasploit 等.
@@ -68,9 +70,9 @@
 - [[使用 Oracle]]
 - [[定义模块可靠性副作用和稳定性]]
 
-# Metasploit Payloads #
+# Metasploit Payload #
 
-- [[Payloads 使用]]
+- [[Payloads 是如何工作的]]
 - [[合并 Metasploit Payload Gem 更新]]
 - [[Meterpreter 配置]]
 - [[Meterpreter HTTP 通讯]]
