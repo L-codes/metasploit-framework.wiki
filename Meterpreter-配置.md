@@ -14,27 +14,27 @@
 * [配置块概述](#配置块概述)
 
 
-Meterpreter has always needed to be configured on the fly so that it knows how to talk to Metasploit. For many years, this configuration management was achieved by hot-patching a copy of the `metsrv` DLL/binary using a simple "string replace" approach. This worked well enough to support a number of situations but restricted the flexibility of Meterpreter and its support for handling multiple transports.
+Meterpreter 总是需要动态配置, 以便它知道如何与 Metasploit 对话. 多年来, 这种配置管理是通过使用简单的"字符串替换"方法动态修改 `metsrv` DLL/二进制文件的副本来实现的. 足以支持多种情况, 但限制了 Meterpreter 的灵活性及其对处理多种传输的支持.
 
-It wasn't just transports that were locked down, but the ability to provide payloads that contained way more than the core Meterpreter (metsrv) itself. It was also not easy to pass other forms of information on the fly to the Meterpreter instance because the stagers were only able to pass in a copy of the active socket handle.
+被锁定的不仅仅是传输, 而是提供比核心 Meterpreter (metsrv) 本身包含更多内容的 payload 的能力. 将其他形式的信息即时传递给 Meterpreter 实例也不容易, 因为 stagers 只能传递活动 socket 传输的 handler.
 
-Recent modifications to Meterpreter have done away with this old method and have replaced with a dynamic configuration block that can be used to alleviate these problems and provide the flexibility for other more interesting things down the track.
+最近对 Meterpreter 的修改已经取消了这种旧方法, 取而代之的是一个动态配置块, 可以用来缓解这些问题, 并为其他更有趣的事情提供灵活性.
 
-This document contains information on the structure and layout of the new configuration block, along with how it is used by Meterpreter.
+本文档包含有关新配置块的结构和布局的信息, 以及如何使用 Meterpreter.
 
-## How the configuration is found
+## 如何找到配置
 
-In the past, Meterpreter has required that the stager (or stage0 as some like to call it) pass in a handle to the active socket so that it can take over communications without creating a new socket (at least in the case of `TCP` connections). While this feature is still required, it doesn't happen in the way that it used to. Instead, Meterpreter now requires that the stager pass in a pointer to the start of the configuration block. The configuration block can be anywhere in memory, so long as the memory region is marked as `RWX`.
+过去, Meterpreter 要求 stager (或某些人喜欢称之为 stage0) 将句柄传递给活动 socket, 以便它可以在不创建新 socket 的情况下接管通信 (至少在 `TCP` 连接的情况下) . 虽然仍然需要此功能, 但它不会像过去那样发生. 相反, Meterpreter 现在要求 stager 传入一个指向配置块开头的指针. 配置块可以在内存中的任何位置, 只要内存区域被标记为 `RWX`.
 
-### Loading configuration in Windows Meterpreter
+### 在 Windows Meterpreter 中加载配置
 
-Stage 1 of loading Windows Meterpreter now utilises a new loader, called `meterpreter_loader` ([Win x86](https://github.com/rapid7/metasploit-framework/blob/master/lib/msf/core/payload/windows/meterpreter_loader.rb), [Win x64](https://github.com/rapid7/metasploit-framework/blob/master/lib/msf/core/payload/windows/x64/meterpreter_loader_x64.rb)), which does the following:
+加载 Windows Meterpreter 的第 1 阶段现在使用一个新的加载程序, 称为 `meterpreter_loader` ([Win x86](https://github.com/rapid7/metasploit-framework/blob/master/lib/msf/core/payload/windows/meterpreter_loader.rb), [Win x64](https://github.com/rapid7/metasploit-framework/blob/master/lib/msf/core/payload/windows/x64/meterpreter_loader_x64.rb)), 它执行以下操作:
 
-* Loads the `metsrv` DLL from disk.
-* Patches the DOS header of the DLL so that it contains executable shellcode that correctly initializes `metsrv` and calculates the location that points to the end of `metsrv` in memory. It also takes any existing socket value (found in `edi` or `rdi` depending on the architecture) and writes that directly to the configuration (more on this later).
-* Generates a configuration block and appends this to the `metsrv` binary.
+* 从磁盘加载 `metsrv` DLL.
+* 修补 DLL 的 DOS 标头, 使其包含正确初始化 `metsrv` 并计算指向内存中 `metsrv` 末尾的位置的可执行 shellcode. 它还接受任何现有的 socket 值 (根据架构在 `edi` 或 `rdi` 中找到) 并将其直接写入配置 (稍后会详细介绍) .
+* 生成一个配置块并将其附加到 `metsrv` 二进制文件中.
 
-The result is that the payload has the following structure once it has been prepared:
+结果是, 一旦准备好 payload , 它就具有以下结构:
 
 ```
  +--------------+
@@ -51,30 +51,30 @@ The result is that the payload has the following structure once it has been prep
  +--------------+
 ```
 
-### Loading configuration in POSIX Meterpreter (Mettle)
+### 在 POSIX Meterpreter (Mettle) 中加载配置
 
-All of the configuration for the POSIX Meterpreter is able to be passed through command-line arguments to the payload. When generating a payload with a specific configuration, a simulated command line is patched into a static variable in the main startup code. Generate a payload and see `./mettle -h` for a full description of available arguments.
+POSIX Meterpreter 的所有配置都可以通过命令行参数传递给有效负载. 在生成具有特定配置的有效负载时, 将模拟命令行修补到主启动代码中的静态变量中. 生成有效负载并查看 `./mettle -h` 以获取可用参数的完整描述.
 
-## Windows Meterpreter configuration block structure
+## Windows Meterpreter 配置块结构
 
-In order to pass information to Meterpreter and not have it break, a known format of configuration is required. This format needs to be consistent on each invocation, much like you would expect with any configuration. In the case of binary Meterpreter (POSIX and Windows), this configuration block contains the following:
+为了将信息传递给 Meterpreter 并且不让它中断, 需要一种已知的配置格式. 这种格式需要在每次调用时保持一致, 就像你期望的任何配置一样. 对于二进制 Meterpreter (POSIX 和 Windows) , 此配置块包含以下内容:
 
-* One Session configuration block.
-* One or more Transport Configuration blocks, followed by a terminator.
-* One or more Extension configuration blocks, followed by a terminator.
+* 一个 Session 配置块.
+* 一个或多个传输配置块, 后跟一个终止符.
+* 一个或多个扩展配置块, 后跟一个终止符.
 
-Each of these blocks is described in detail in the sections below.
+这些块中的每一个都在下面的部分中详细描述.
 
-### Session configuration block
+### Session 配置块
 
-The notion of a session configuration block is used to wrap up the following values:
+Session 配置块的概念用于包装以下值:
 
-* **Socket handle** - When Meterpreter is invoked with TCP communications, an active socket is already in use. This socket handle is intended to be reused by Meterpreter when `metsrv` executes. This socket handle is written to the configuration block on the fly by the loader. It is stored in the Session configuration block so that it has a known location. This value is always a 32-bit DWORD, even on 64-bit platforms.
-* **Exit func** - This value is a 32-bit DWORD value that identifies the method that should be used when terminating the Meterpreter session. This value is the equivalent of the [Block API Hash](https://github.com/rapid7/rex-text/blob/0e3b7d3246f9db257465f385f21d6e5385d85212/lib/rex/text/block_api.rb#L16) that represents the function to be invoked. Meterpreter used to delegate the responsibility of handling this to the stager that had invoked it. Meterpreter no longer does this, instead, it handles the closing of the Meterpreter session by itself, and hence the chosen method for termination must be made known in the configuration.
-* **Session expiry value** - This is a 32-bit DWORD that contains the number of seconds that the Meterpreter session should last for. While Meterpreter is running, this value is continually checked, and if the session expiry time is reached, then Meterpreter shuts itself down. For more information, please read [Meterpreter Timeout Control](https://github.com/rapid7/metasploit-framework/wiki/Meterpreter-Timeout-Control).
-* **UUID** - This is a 16-byte value that represents a payload UUID. A UUID is a new concept that has come to Metasploit with a goal of tracking payload type and origin, and validating that sessions received by Metasploit are intended for use by the current installation. For more information, please read [Payload UUID](https://github.com/rapid7/metasploit-framework/wiki/Payload-UUID).
+* **Socket handle** - 当使用 TCP 通信调用 Meterpreter 时, 活动套接字已在使用中. 此 socket handle 在 `metsrv` 执行时由 Meterpreter 重用. 这个 socket handle 由加载程序即时写入配置块. 它存储在 Session 配置块中, 因此它具有已知位置. 此值始终是 32 位 DWORD, 即使在 64 位平台上也是如此.
+* **Exit func** - 该值是一个 32 位 DWORD 值, 用于标识终止 Meterpreter 会话时应使用的方法. 此值等效于表示要调用的函数的 [Block API Hash](https://github.com/rapid7/rex-text/blob/0e3b7d3246f9db257465f385f21d6e5385d85212/lib/rex/text/block_api.rb#L16). Meterpreter 曾经将处理这个问题的责任委托给调用它的 stager. Meterpreter 不再这样做, 相反, 它自己处理 Meterpreter 会话的关闭, 因此必须在配置中知道所选择的终止方法.
+* **Session expiry 值** - 这是一个 32 位 DWORD, 包含 Meterpreter 会话应持续的秒数. 在 Meterpreter 运行时, 会不断检查此值, 如果达到会话到期时间, 则 Meterpreter 会自行关闭. 欲了解更多信息, 请阅读 [Meterpreter 超时控制](https://github.com/l-codes/metasploit-framework/wiki/Meterpreter-超时控制).
+* **UUID** - 这是一个 16 字节的值, 表示有效负载 UUID. UUID 是 Metasploit 的一个新概念, 其目标是跟踪有效负载类型和来源, 并验证 Metasploit 接收的会话是否旨在供当前安装使用. 欲了解更多信息, 请阅读 [Payload UUID](https://github.com/rapid7/metasploit-framework/wiki/Payload-UUID).
 
-The layout of this block in memory looks like this:
+该块在内存中的布局如下所示:
 
 ```
  +--------------+
@@ -93,36 +93,36 @@ The layout of this block in memory looks like this:
   | <- 4 bytes ->|
 ```
 
-With this structure in place, Meterpreter knows that the session configuration block is exactly `28` bytes in size.
+有了这个结构, Meterpreter 就知道会话配置块的大小正好是 `28` 字节.
 
-The Session configuration block description can be found in the [Meterpreter source](https://github.com/rapid7/metasploit-payloads/blob/6e08d1f9812aa4d7a76b451fd5e0bae03975bb91/c/meterpreter/source/common/common_config.h#L25).
+会话配置块描述可以在 [Meterpreter 源代码](https://github.com/rapid7/metasploit-payloads/blob/6e08d1f9812aa4d7a76b451fd5e0bae03975bb91/c/meterpreter/source/common/common_config.h#L25) 中找到
 
-### Transport configuration block
+### 传输配置块
 
-The Transport configuration block is a term used to refer to the group of transport configurations that are present in the payload. Meterpreter now supports multiple transports, and so the configuration should support multiple transports too.
+传输配置块是一个术语, 用于指代 Payload 中存在的传输配置组. Meterpreter 现在支持多种传输, 因此配置也应该支持多种传输.
 
-There are two main issues when dealing with transport configurations:
+处理传输配置时有两个主要问题:
 
-* The configuration should allow for many transport configurations to be specified.
-* The configuration should allow for each transport to be of a different type and size.
+* 该配置应允许指定许多传输配置.
+* 配置应允许每个传输具有不同的类型和大小.
 
-Meterpreter's current transport implementations provide two main "classes" of transport, those being `HTTP(S)` and `TCP`. Each of these transport classes requires different configuration values, as well as common values, in order to function.
+Meterpreter 当前的传输实现提供了两个主要的传输"类型", 即 `HTTP(S)` 和 `TCP`. 这些传输类中的每一个都需要不同的配置值以及公共值才能起作用.
 
-#### Common configuration values
+#### 常用配置值
 
-The values that are common to both `HTTP(S)` and `TCP` transports are:
+`HTTP(S)` 和 `TCP` 传输的共同值是:
 
-* **URL** - This value is a meta-description of the transport and is used not only as a configuration element for the transport itself but also as a way of determining what type of transport this block represents. The field is a total of `512` _characters_ (Windows Meterpreter uses `wchar_t`, while POSIX Meterpreter uses `char`). Transport types are specified by the scheme element in the URL, and the body of the URL specifies key information such as host and port information. Meterpreter inspects this to determine what type of transport block is in use, and hence from there is able to determine the size of the block. Valid values look like the following:
-    * `tcp://<host>:<port>` - indicates that this payload is a _reverse_ **IPv4** `TCP` connection.
-    * `tcp6://<host>:<port>?<scope>` - indicates that this payload is a _reverse_ **IPv6** `TCP` connection.
-    * `tcp://:<port>` - indicates that this payload is a _bind_ payload listening on the specified port (note that no host is specified).
-    * `http://<host>:<port>/<uri>` - indicates that this payload is an HTTP connection (can only be _reverse_).
-    * `https://<host>:<port>/<uri>` - indicates that this payload is an HTTPS connection (can only be _reverse_).
-* **Communications expiry** - This value is another 32-bit DWORD value that represents the number of seconds to wait between successful packet/receive calls. For more information, please read the **Timeout documentation** (link coming soon).
-* **Retry total** - This value is 32-bit DWORD value that represents the number of seconds that Meterpreter should continue to attempt to reconnect on this transport before giving up. For more information, please read the **Timeout documentation** (link coming soon).
-* **Retry wait** - This value is 32-bit DWORD value that represents the number of seconds between each attempt that Meterpreter makes to reconnect on this transport. For more information, please read the **Timeout documentation** (link coming soon).
+* **URL** - 该值是传输的元描述, 不仅用作传输本身的配置元素, 而且还用作确定该块代表什么类型的传输的一种方式. 该字段共有 `512` 个字符 (Windows Meterpreter 使用 `wchar_t`, 而 POSIX Meterpreter 使用 `char`) . 传输类型由 URL 中的 scheme 元素指定, URL 的主体指定关键信息, 例如主机和端口信息. Meterpreter 检查它以确定正在使用的传输块类型, 因此能够确定块的大小. 有效值如下所示:
+    * `tcp://<host>:<port>` - 表示此有效负载是 _reverse_ **IPv4** `TCP` 连接.
+    * `tcp6://<host>:<port>?<scope>` - 表示此有效负载是 _reverse_ **IPv6** `TCP` 连接.
+    * `tcp://:<port>` - 表示此 payload 是在指定端口上侦听的 _bind_ 的 payload  (注意没有指定主机) .
+    * `http://<host>:<port>/<uri>` - 表示此 payload 是 HTTP 连接 (只能 _reverse_) .
+    * `https://<host>:<port>/<uri>` - 表示此 payload 是 HTTPS 连接 (只能 _reverse_) .
+* **Communications expiry** - 此值是另一个 32 位 DWORD 值, 表示在成功的数据包/接收调用之间等待的秒数. 有关更多信息, 请阅读 **超时文档**  (链接即将推出) .
+* **Retry total** - 此值是 32 位 DWORD 值, 表示 Meterpreter 在放弃之前应继续尝试重新连接此传输的秒数. 有关更多信息, 请阅读 **超时文档** (链接即将推出) .
+* **Retry wait** - 此值是 32 位 DWORD 值, 表示 Meterpreter 在此传输上重新连接的每次尝试之间的秒数. 有关更多信息, 请阅读 **超时文档** (链接即将推出) .
 
-The layout of this block in memory looks like the following:
+此块在内存中的布局如下所示:
 
 ```
  +--------------+
@@ -145,27 +145,27 @@ The layout of this block in memory looks like the following:
   | <- 4 bytes ->|
 ```
 
-The common transport configuration block description can be found in the [Meterpreter source](https://github.com/rapid7/metasploit-payloads/blob/6e08d1f9812aa4d7a76b451fd5e0bae03975bb91/c/meterpreter/source/common/common_config.h#L38).
+常见的传输配置块描述可以在 [Meterpreter 源码](https://github.com/rapid7/metasploit-payloads/blob/6e08d1f9812aa4d7a76b451fd5e0bae03975bb91/c/meterpreter/source/common/common_config.h#L38).
 
-#### TCP configuration values
+#### TCP 配置值
 
-At this time, there are no `TCP`-specific configuration values, as the common configuration block caters for all of the needs of `TCP` transports. This may change down the track.
+此时, 没有特定于 `TCP` 的配置值, 因为通用配置块满足 `TCP` 传输的所有需求. 这可能会改变轨迹.
 
-#### HTTP/S configuration values
+#### HTTP/S 配置值
 
-`HTTP` and `HTTPS` connections have a number of extra configuration values that are required in order to make it function correctly in various environments. Those values are:
+`HTTP` 和 `HTTPS` 连接具有许多额外的配置值, 这些值是使其在各种环境中正常运行所必需的. 这些值是:
 
-* **Proxy host** - In environments where proxies are required to be set manually, this field contains the detail of the proxy to use. The field is `128` characters in size (`wchar_t` only, given that we don't yet have `HTTP/S` transport in POSIX), and can be in one of the following formats:
-    * `http://<proxy ip>:<proxy port>` in the case of `HTTP` proxies.
-    * `socks=<socks ip>:<sock port>` in the case of `socks` proxies.
-* **Proxy user name** - Some proxies require authentication. In such cases, this value contains the username that should be used to authenticate with the given proxy. This field is `64` characters in size (`wchar_t`).
-* Proxy password - This value will accompany the user name field in the case where proxy authentication is required. It contains the password used to authenticate with the proxy and is also `64` characters in size (`wchar_t`).
-*** User agent string** - Customisable user agent string. This changes the user agent that is used when `HTTP/S` requests are made to Metasploit. This field is `256` characters in size (`wchar_t`).
-* **Expected SSL certificate hash** - Meterpreter has the capability of validating the SSL certificate that Metasploit presents when using `HTTPS`. This value contains the `20`-byte SHA1 hash of the expected certificate. For more information, please read the **SSL certificate validation documentation** (link coming soon).
+* **Proxy host** - 在需要手动设置代理的环境中, 此字段包含要使用的代理的详细信息. 该字段的大小为 `128` 个字符 (仅 `wchar_t`, 因为我们在 POSIX 中还没有 `HTTP/S` 传输) , 并且可以采用以下格式之一:
+    * `http://<proxy ip>:<proxy port>` 在 `HTTP` 代理的情况.
+    * `socks=<socks ip>:<sock port>` 在 `socks` 代理的情况.
+* **Proxy user name** - 一些代理需要身份验证. 在这种情况下, 此值包含应用于向给定代理进行身份验证的用户名. 该字段的大小为 `64` 个字符 (`wchar_t`).
+* Proxy password - 在需要代理身份验证的情况下, 该值将伴随用户名字段. 它包含用于通过代理进行身份验证的密码, 大小也是 `64` 个字符 (`wchar_t`).
+* ** User agent string** - 可定制的用户代理字符串. 这会更改向 Metasploit 发出 HTTP/S 请求时使用的用户代理. 该字段的大小为 `256` 个字符 (`wchar_t`).
+* **Expected SSL certificate hash** - Meterpreter 能够验证 Metasploit 在使用 `HTTPS` 时提供的 SSL 证书. 此值包含预期证书的 `20` 字节 SHA1 哈希. 有关更多信息, 请阅读 SSL 证书验证文档 (链接即将推出) .
 
-All values that are shown above need to be specified in the configuration, including SSL certificate validation for plain `HTTP` connections. Values that are not used should be zeroed out.
+上面显示的所有值都需要在配置中指定, 包括普通 HTTP 连接的 SSL 证书验证. 未使用的值应清零.
 
-The structure of the `HTTP/S` configuration is as follows.
+HTTP/S 配置的结构如下.
 
 ```
  +--------------+
@@ -199,24 +199,24 @@ The structure of the `HTTP/S` configuration is as follows.
   | <- 4 bytes ->|
 ```
 
-The `HTTP/S` transport configuration block description can be found in the [Meterpreter source](https://github.com/rapid7/metasploit-payloads/blob/6e08d1f9812aa4d7a76b451fd5e0bae03975bb91/c/meterpreter/source/common/common_config.h#L53).
+`HTTP/S` 传输配置块描述可以在 [Meterpreter 源码](https://github.com/rapid7/metasploit-payloads/blob/6e08d1f9812aa4d7a76b451fd5e0bae03975bb91/c/meterpreter/source/common/common_config.h#L53) 中找到.
 
-#### Transport configuration list
+#### 传输配置列表
 
-As already mentioned, more than one of these transport configuration blocks can be specified. In order to facilitate this, Meterpreter needs to know when the "list" of transports has ended. Using the `URL`, Meterpreter can determine the size of the block and can move to the next block, depending on the type that is discovered. As soon as Meterpreter detects a transport configuration `URL` value that has a string length of zero, for example, a single `NULL` ASCII char in POSIX and a single `NULL` multi-byte char in Windows, it assumes that the transport list has been terminated. The byte immediately following this is deemed to be the start of the Extension configuration, which is documented in the next section.
+如前所述, 可以指定多个传输配置块. 为了促进这一点, Meterpreter 需要知道传输"列表"何时结束. 使用 `URL`, Meterpreter 可以确定块的大小并可以移动到下一个块, 具体取决于发现的类型. 一旦 Meterpreter 检测到字符串长度为零的传输配置 `URL` 值, 例如, POSIX 中的单个 `NULL` ASCII 字符和 Windows 中的单个 `NULL` 多字节字符, 它就会假定传输列表已终止. 紧随其后的字节被认为是扩展配置的开始, 这将在下一节中记录.
 
-### Extension configuration block
+### 扩展配置块
 
-The extension configuration block is designed to allow Meterpreter payloads to contain any extra extensions that the user wants to bundle in. The goal is to provide the ability to have **Stageless payloads** (link coming soon), and to provide the means for sharing of extensions during migration (though this hasn't been implemented yet). Each of the extensions must have been compiled with [Reflective DLL Injection](https://github.com/rapid7/ReflectiveDLLInjection/) support, as this is the mechanism that is used to load the extensions when Meterpreter starts. For more information on this facility, please see the **Stageless payloads** (link coming soon) documentation.
+扩展配置块旨在允许 Meterpreter 有效负载包含用户想要捆绑的任何额外扩展. 目标是提供拥有 **Stageless payload** 的能力 (链接即将推出) , 并提供在迁移期间共享扩展的方法 (尽管尚未实现). 每个扩展都必须使用 [反射 DLL 注入](https://github.com/rapid7/ReflectiveDLLInjection/) 支持进行编译, 因为这是在 Meterpreter 启动时用于加载扩展的机制. 有关此工具的更多信息, 请参阅 **Stagless payload** (即将提供链接) 文档.
 
-The extension configuration block also functions as a "list" to allow for an arbitrary number of extensions to be included. Each extension entry needs to contain:
+扩展配置块还用作"列表"以允许包含任意数量的扩展. 每个扩展条目需要包含:
 
-* **Size** - This is the exact size, in bytes, of the extension DLL itself. The value is a 32-bit DWORD.
-* **Extension binary** - This is the full binary directly copied from the DLL. This value needs to be exactly the same length as what is specified in the Size field.
+* **Size** - 这是扩展 DLL 本身的确切大小 (以字节为单位) . 该值为 32 位 DWORD.
+* **Extension binary** - 这是直接从 DLL 复制的完整二进制文件. 该值需要与 "Size" 字段中指定的长度完全相同.
 
-When loading the extensions from the configuration, Meterpreter will continue to parse entries until it finds a `size` value of `0`. At this point, Meterpreter assumes it has reached the end of the extension list and will stop parsing.
+从配置中加载扩展时, Meterpreter 将继续解析条目, 直到找到 `size` 值为 `0`. 此时, Meterpreter 假定它已到达扩展列表的末尾并停止解析.
 
-The structure is simply laid out like the following:
+该结构的布局简单如下:
 
 ```
  +--------------+
@@ -229,9 +229,9 @@ The structure is simply laid out like the following:
  +--------------+
 ```
 
-## Configuration block overview
+## 配置块概述
 
-To summarise, the following shows the layout of a full configuration:
+总而言之, 以下显示了完整配置的布局:
 
 
 ```
