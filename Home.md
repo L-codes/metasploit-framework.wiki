@@ -72,7 +72,7 @@
 
 # Metasploit Payload #
 
-- [[Payloads 是如何工作的]]
+- [[Payload 是如何工作的]]
 - [[合并 Metasploit Payload Gem 更新]]
 - [[Meterpreter 配置]]
 - [[Meterpreter HTTP 通讯]]
